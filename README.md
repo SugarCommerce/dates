@@ -182,6 +182,10 @@ any string `parse()` reads -- goes through `Timestamp::to_column()`: UTC
 unreadable one, and `CURRENT_TIMESTAMP` kept as itself for the database to
 fill in.
 
+The edge of a window a datetime column is compared with -- the last 30 days,
+older than 90 -- is `Timestamp::ago( 30 * DAY_IN_SECONDS )`: UTC storage
+format, read from `Clock`, so a test can freeze it.
+
 The zero date in any spelling is no date: `parse()`, `to_unix()` and
 `to_sql()` answer null, and `Timestamp::is_empty()` says so. A string with no
 zone is read as UTC whatever `date_default_timezone_set()` was last given.

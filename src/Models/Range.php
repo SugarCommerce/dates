@@ -222,13 +222,13 @@ final readonly class Range {
 		// \z and not $: a dollar also matches before a trailing newline,
 		// and "created_at\n" is not a column.
 		if ( 1 !== preg_match( '/^[A-Za-z_][A-Za-z0-9_.]*\z/', $column ) ) {
-			throw new \InvalidArgumentException( 'Unsafe column name: ' . $column );
+			throw new \InvalidArgumentException( esc_html( 'Unsafe column name: ' . $column ) );
 		}
 
 		// The prefix becomes part of a placeholder's name, so it is held to
 		// the same letters a name may have.
 		if ( 1 !== preg_match( '/^[A-Za-z0-9_]*\z/', $prefix ) ) {
-			throw new \InvalidArgumentException( 'Unsafe placeholder prefix: ' . $prefix );
+			throw new \InvalidArgumentException( esc_html( 'Unsafe placeholder prefix: ' . $prefix ) );
 		}
 
 		$from = $prefix . 'from';
@@ -304,7 +304,7 @@ final readonly class Range {
 	 */
 	public function where_prepared( string $column, bool $epoch = false ): array {
 		if ( 1 !== preg_match( '/^[A-Za-z_][A-Za-z0-9_.]*\z/', $column ) ) {
-			throw new \InvalidArgumentException( 'Unsafe column name: ' . $column );
+			throw new \InvalidArgumentException( esc_html( 'Unsafe column name: ' . $column ) );
 		}
 
 		if ( $epoch ) {
@@ -351,7 +351,7 @@ final readonly class Range {
 		bool $epoch = false
 	): array {
 		if ( 1 !== preg_match( '/^[A-Za-z_][A-Za-z0-9_]*\z/', $table ) ) {
-			throw new \InvalidArgumentException( 'Unsafe table name: ' . $table );
+			throw new \InvalidArgumentException( esc_html( 'Unsafe table name: ' . $table ) );
 		}
 
 		[ $where, $bindings ] = $epoch ? $this->where_epoch( $column ) : $this->where( $column );

@@ -112,7 +112,7 @@ enum Interval: string {
 		// Interpolated into SQL, so validated rather than escaped.
 		// \z and not $: a dollar also matches before a trailing newline.
 		if ( 1 !== preg_match( '/^[A-Za-z_][A-Za-z0-9_]*\z/', $column ) ) {
-			throw new \InvalidArgumentException( 'Unsafe column name: ' . $column );
+			throw new \InvalidArgumentException( esc_html( 'Unsafe column name: ' . $column ) );
 		}
 
 		// Unix seconds become a date-time first, and every expression below
@@ -121,7 +121,7 @@ enum Interval: string {
 			$column = match ( strtolower( $driver ) ) {
 				'sqlite' => 'datetime(' . $column . ", 'unixepoch')",
 				'mysql'  => 'FROM_UNIXTIME(' . $column . ')',
-				default  => throw new \InvalidArgumentException( 'Unknown driver: ' . $driver ),
+				default  => throw new \InvalidArgumentException( esc_html( 'Unknown driver: ' . $driver ) ),
 			};
 		}
 
@@ -130,7 +130,7 @@ enum Interval: string {
 				// Integer division: months 4, 5 and 6 are all ( n - 1 ) / 3 = 1.
 				'sqlite' => "strftime('%Y-', " . $column . ") || printf('%02d', ((CAST(strftime('%m', " . $column . ') AS INTEGER) - 1) / 3) * 3 + 1)',
 				'mysql'  => 'CONCAT(YEAR(' . $column . "), '-', LPAD((QUARTER(" . $column . ") - 1) * 3 + 1, 2, '0'))",
-				default  => throw new \InvalidArgumentException( 'Unknown driver: ' . $driver ),
+				default  => throw new \InvalidArgumentException( esc_html( 'Unknown driver: ' . $driver ) ),
 			};
 		}
 
@@ -151,7 +151,7 @@ enum Interval: string {
 		return match ( strtolower( $driver ) ) {
 			'sqlite' => "strftime('" . $this->sqlite_format() . "', " . $column . ')',
 			'mysql'  => 'DATE_FORMAT(' . $column . ", '" . $this->mysql_format() . "')",
-			default  => throw new \InvalidArgumentException( 'Unknown driver: ' . $driver ),
+			default  => throw new \InvalidArgumentException( esc_html( 'Unknown driver: ' . $driver ) ),
 		};
 	}
 

@@ -259,7 +259,7 @@ final class Clock {
 		$parsed = Timestamp::to_unix( $moment );
 
 		if ( null === $parsed ) {
-			throw new \InvalidArgumentException( 'Could not parse the time: ' . $moment );
+			throw new \InvalidArgumentException( esc_html( 'Could not parse the time: ' . $moment ) );
 		}
 
 		return $parsed;

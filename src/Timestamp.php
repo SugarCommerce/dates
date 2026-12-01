@@ -115,6 +115,28 @@ final readonly class Timestamp {
 	}
 
 	/**
+	 * The UTC moment so long before now, in storage format.
+	 *
+	 * The edge of a window a query or a clear-out compares a datetime
+	 * column with -- "the last 30 days", "older than 90 days" -- in place of
+	 * `gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS )` written out
+	 * where it is needed, which reads the real clock and so cannot be
+	 * frozen by a test.
+	 *
+	 *   Timestamp::ago( 30 * DAY_IN_SECONDS );   // '2026-06-15 14:30:00'
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int        $seconds How long before now. Below nought is now.
+	 * @param Clock|null $clock   Source of now.
+	 *
+	 * @return string
+	 */
+	public static function ago( int $seconds, ?Clock $clock = null ): string {
+		return self::at( ( $clock ?? new Clock() )->now() - max( 0, $seconds ) );
+	}
+
+	/**
 	 * Format a stored timestamp for display in a timezone.
 	 *
 	 * @since 1.0.0

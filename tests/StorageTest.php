@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Dates\Tests;
 
+use SugarCommerce\Dates\Clock;
 use SugarCommerce\Dates\Timestamp;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -25,6 +26,25 @@ final class StorageTest extends TestCase {
 		$this->assertSame( '2026-07-15 14:30:00', Timestamp::at( self::NOW ) );
 		$this->assertSame( '15:30', Timestamp::at( self::NOW, 'H:i', 'Europe/Dublin' ) );
 		$this->assertSame( '14:30', Timestamp::at( self::NOW, 'H:i', 'Not/AZone' ), 'An unknown zone is UTC.' );
+	}
+
+	public function test_ago_is_the_moment_so_long_before_now(): void {
+		$clock = Clock::frozen( self::NOW );
+
+		$this->assertSame( '2026-06-15 14:30:00', Timestamp::ago( 30 * 86400, $clock ) );
+		$this->assertSame( '2026-07-15 14:29:00', Timestamp::ago( 60, $clock ) );
+		$this->assertSame( '2026-07-15 14:30:00', Timestamp::ago( 0, $clock ) );
+		$this->assertSame( '2026-07-15 14:30:00', Timestamp::ago( -3600, $clock ), 'Before now, never after it.' );
+	}
+
+	public function test_ago_reads_the_frozen_clock_when_given_none(): void {
+		Clock::freeze( self::NOW );
+
+		try {
+			$this->assertSame( '2026-07-14 14:30:00', Timestamp::ago( 86400 ) );
+		} finally {
+			Clock::reset();
+		}
 	}
 
 	/**
