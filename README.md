@@ -128,7 +128,8 @@ echo Site::duration( time() - $started );           // "3 months"
 `Site::relative()` and `Site::duration()` pick a whole translated phrase for
 each unit and count, because "3 weeks ago" cannot be translated as "%s ago".
 By default they count whole units, say "just now" under a minute, and give a
-date past thirty days. A screen that has always used `human_time_diff()` can
+date past thirty days, through `wp_date()` in the site's timezone and
+language. A screen that has always used `human_time_diff()` can
 keep its wording with `Site::relative( $value, null, Site::LIKE_WORDPRESS )`.
 
 A moment somebody types -- an `<input type="datetime-local">` -- is in the

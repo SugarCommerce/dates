@@ -287,7 +287,8 @@ final class Site {
 	 *     @type int    $cutoff     Seconds past which a date is given instead.
 	 *                              0 for never. Default thirty days.
 	 *     @type string $fallback   The date format used past the cutoff, in
-	 *                              UTC. Default `j M Y`.
+	 *                              the site's timezone and language. Default
+	 *                              `j M Y`.
 	 *     @type bool   $round      Count to the nearest unit, not the last
 	 *                              whole one. See {@see Relative::parts()}.
 	 *                              Default false.
@@ -309,9 +310,12 @@ final class Site {
 		$args  = array_merge( self::RELATIVE_DEFAULTS, $args );
 		$delta = Relative::delta( $unix, ( $clock ?? new Clock() )->now() );
 
-		// Past the cutoff a date reads better than a large unit count.
+		// Past the cutoff a date reads better than a large unit count. It is
+		// the site's date, through wp_date() like every other date here: in
+		// UTC a late-evening order in New York showed as the next day, and
+		// the month was English on a site that is not.
 		if ( (int) $args['cutoff'] > 0 && abs( $delta ) > (int) $args['cutoff'] ) {
-			return Timestamp::format( $value, (string) $args['fallback'] );
+			return (string) wp_date( (string) $args['fallback'], $unix, self::timezone() );
 		}
 
 		$parts = Relative::parts( $delta, (bool) $args['round'], ! $args['just_now'] );

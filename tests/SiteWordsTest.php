@@ -262,6 +262,20 @@ final class SiteWordsTest extends TestCase {
 	}
 
 	/**
+	 * The date past the cutoff is the site's, like every other date here:
+	 * late evening in New York is already tomorrow in UTC.
+	 */
+	public function test_the_fallback_date_is_in_the_site_timezone(): void {
+		$clock = Clock::frozen( '2026-09-01 12:00:00' );
+
+		$GLOBALS['du_options']['timezone'] = 'America/New_York';
+		$this->assertSame( '14 Jun 2026', Site::relative( '2026-06-15 02:00:00', $clock ) );
+
+		$GLOBALS['du_options']['timezone'] = 'Pacific/Auckland';
+		$this->assertSame( '15 Jun 2026', Site::relative( '2026-06-14 22:00:00', $clock ) );
+	}
+
+	/**
 	 * Each option is its own switch.
 	 */
 	public function test_relative_options_are_independent(): void {
