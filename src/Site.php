@@ -99,10 +99,28 @@ final class Site {
 	public static function format( string $value, ?string $format = null ): string {
 		$unix = Timestamp::to_unix( $value );
 
-		if ( null === $unix ) {
-			return '';
-		}
+		return null === $unix ? '' : self::format_unix( $unix, $format );
+	}
 
+	/**
+	 * A Unix timestamp, rendered the way this site renders dates.
+	 *
+	 * For the moments code has as integers -- an API's `created`, a file's
+	 * modified time, `time() + $ttl` -- where format() would want a stored
+	 * string first. The same wp_date(), the same zone and the same default
+	 * format as format().
+	 *
+	 *   Site::format_unix( $charge->created );          // 'June 15, 2026'
+	 *   Site::format_unix( filemtime( $path ), 'j M' ); // '15 Jun'
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int         $unix   Seconds since the epoch.
+	 * @param string|null $format A date format, or null for the site's.
+	 *
+	 * @return string
+	 */
+	public static function format_unix( int $unix, ?string $format = null ): string {
 		$format ??= (string) get_option( 'date_format', 'F j, Y' );
 
 		return (string) wp_date( $format, $unix, self::timezone() );

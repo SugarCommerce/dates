@@ -77,6 +77,17 @@ final class SiteTest extends TestCase {
 	}
 
 	/**
+	 * A Unix time reads in the site's zone and format, as a stored one does.
+	 */
+	public function test_a_unix_time_is_shown_as_a_stored_value_is(): void {
+		$unix = (int) gmmktime( 12, 0, 0, 6, 15, 2026 );
+
+		$this->assertSame( '2026-06-15 13:00', Site::format_unix( $unix, 'Y-m-d H:i' ) );
+		$this->assertSame( Site::format( '2026-06-15 12:00:00' ), Site::format_unix( $unix ) );
+		$this->assertSame( 'June 15, 2026', Site::format_unix( $unix ) );
+	}
+
+	/**
 	 * Date and time together use both of the site's formats.
 	 */
 	public function test_date_and_time_use_both_site_formats(): void {
