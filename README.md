@@ -121,6 +121,7 @@ use SugarCommerce\Dates\Site;
 echo Site::format( $order->date_created );          // in the site's timezone and format
 echo Site::format_datetime( $order->date_created ); // the date and the time
 echo Site::format_unix( $charge->created );          // a Unix time, the same way
+echo Site::format_unix( $next, Site::datetime_format() ); // with the time
 echo Site::relative_html( $order->date_created );   // <span title="the exact moment">3 days ago</span>
 echo Site::span( $range->start(), $last_day );      // "9–15 Nov 2026", "30 Nov – 6 Dec 2026"
 echo Site::duration( time() - $started );           // "3 months"

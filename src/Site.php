@@ -136,10 +136,24 @@ final class Site {
 	 * @return string
 	 */
 	public static function format_datetime( string $value ): string {
+		return self::format( $value, self::datetime_format() );
+	}
+
+	/**
+	 * The site's date format and time format together, as format() and
+	 * format_unix() take a format: "F j, Y g:i a".
+	 *
+	 *   Site::format_unix( $next_run, Site::datetime_format() );
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
+	public static function datetime_format(): string {
 		$date = (string) get_option( 'date_format', 'F j, Y' );
 		$time = (string) get_option( 'time_format', 'g:i a' );
 
-		return self::format( $value, $date . ' ' . $time );
+		return $date . ' ' . $time;
 	}
 
 	/**

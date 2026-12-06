@@ -88,6 +88,15 @@ final class SiteTest extends TestCase {
 	}
 
 	/**
+	 * A Unix time takes the date and time format together.
+	 */
+	public function test_a_unix_time_can_carry_the_time_too(): void {
+		$unix = (int) gmmktime( 12, 0, 0, 6, 15, 2026 );
+
+		$this->assertSame( Site::format_datetime( '2026-06-15 12:00:00' ), Site::format_unix( $unix, Site::datetime_format() ) );
+	}
+
+	/**
 	 * Date and time together use both of the site's formats.
 	 */
 	public function test_date_and_time_use_both_site_formats(): void {
