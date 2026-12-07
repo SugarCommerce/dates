@@ -80,6 +80,8 @@ final class Clock {
 	private static bool $asking = false;
 
 	/**
+	 * Make a clock: the real one, or one stopped at a moment.
+	 *
 	 * @since 1.0.0
 	 *
 	 * @param int|null $fixed Frozen Unix timestamp, or null for the real

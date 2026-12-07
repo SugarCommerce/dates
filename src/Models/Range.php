@@ -40,6 +40,8 @@ final readonly class Range {
 	public const int MAX_DAYS = 1000000;
 
 	/**
+	 * Hold a window from one moment up to, not including, another.
+	 *
 	 * @since 1.0.0
 	 *
 	 * @param \DateTimeImmutable $from Inclusive start.
