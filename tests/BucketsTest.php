@@ -103,14 +103,17 @@ final class BucketsTest extends TestCase {
 
 		$this->assertSame(
 			[
-				array( 'Week 1', '1–4 Oct' ),
+				array( 'Week 1 (part)', '1–4 Oct' ),
 				array( 'Week 2', '5–11 Oct' ),
 				array( 'Week 3', '12–18 Oct' ),
 				array( 'Week 4', '19–25 Oct' ),
-				array( 'Week 5', '26–31 Oct' ),
+				array( 'Week 5 (part)', '26–31 Oct' ),
 			],
 			$month['labels']
 		);
+
+		// The weeks the month covers only part of say so, by place.
+		$this->assertSame( array( true, false, false, false, true ), $month['partial'] );
 
 		$this->assertSame( '1–4 Oct', $month['titles'][0] );
 
@@ -126,7 +129,7 @@ final class BucketsTest extends TestCase {
 		$month = $this->cut( '2026-10-01 00:00:00', '2026-10-31 23:59:59', 'UTC', 0 );
 
 		$this->assertSame( '2026-09-27', $month['keys'][0] );
-		$this->assertSame( array( 'Week 1', '1–3 Oct' ), $month['labels'][0] );
+		$this->assertSame( array( 'Week 1 (part)', '1–3 Oct' ), $month['labels'][0] );
 
 		$thursday = new DateTimeImmutable( '2026-10-01 10:00:00', new DateTimeZone( 'UTC' ) );
 
@@ -147,7 +150,7 @@ final class BucketsTest extends TestCase {
 
 		// The first week by the first day of the period, not by a Monday
 		// in June nobody asked about.
-		$this->assertSame( '1 Jul', $quarter['labels'][0] );
+		$this->assertSame( '1 Jul (part)', $quarter['labels'][0] );
 		$this->assertSame( '6 Jul', $quarter['labels'][1] );
 		$this->assertSame( '1–5 Jul', $quarter['titles'][0] );
 		$this->assertSame( '27 Jul – 2 Aug', $quarter['titles'][4] );
@@ -156,6 +159,7 @@ final class BucketsTest extends TestCase {
 
 		$this->assertSame( Interval::Month, $half['size'] );
 		$this->assertSame( array( 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun' ), $half['labels'] );
+		$this->assertNotContains( true, $half['partial'], 'whole months are whole' );
 	}
 
 	/**
@@ -175,8 +179,10 @@ final class BucketsTest extends TestCase {
 
 		$this->assertSame( Interval::Month, $across['size'] );
 		$this->assertCount( 13, $across['keys'] );
-		$this->assertSame( 'Nov 2025', $across['labels'][0] );
+		$this->assertSame( 'Nov 2025 (part)', $across['labels'][0] );
 		$this->assertSame( 'Jan 2026', $across['labels'][2] );
+		$this->assertSame( 'Nov 2026 (part)', $across['labels'][12] );
+		$this->assertSame( 'November 2025', $across['titles'][0], 'a title is the bucket in full' );
 	}
 
 	/**
@@ -340,7 +346,7 @@ final class BucketsTest extends TestCase {
 
 		$this->assertSame( Interval::Week, $month['size'] );
 		$this->assertSame( '2026-09-27', $month['keys'][0], 'the Sunday the week starts on' );
-		$this->assertSame( array( 'Week 1', '1–3 Oct' ), $month['labels'][0] );
+		$this->assertSame( array( 'Week 1 (part)', '1–3 Oct' ), $month['labels'][0] );
 		$this->assertCount( 5, $month['keys'], 'ending at Auckland\'s midnight is not a sixth week' );
 	}
 

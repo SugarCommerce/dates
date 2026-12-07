@@ -77,11 +77,14 @@ final class Buckets {
 	 *                                       way as this one, whatever its own
 	 *                                       length says.
 	 *
-	 * @return array{size: Interval, keys: array<int, string>, labels: array<int, string|array<int, string>>, titles: array<int, string>, starts: array<int, int>}
+	 * @return array{size: Interval, keys: array<int, string>, labels: array<int, string|array<int, string>>, titles: array<int, string>, starts: array<int, int>, partial: array<int, bool>}
 	 *         `keys` are what self::key() gives for a moment in that bucket,
 	 *         in order. `labels` are what goes under the axis -- a list of two
 	 *         where there are two lines. `titles` say the same bucket in full,
 	 *         for a sentence. `starts` are when each begins, as timestamps.
+	 *         `partial` says which buckets the period covers only part of --
+	 *         a week, month, quarter or year it starts or ends inside --
+	 *         and those are labelled so ("Week 1 (part)").
 	 */
 	public static function for_range( Range $range, ?DateTimeZone $zone = null, ?int $week_starts = null, ?Interval $size = null ): array {
 		$week_starts = Site::week_starts( $week_starts );
@@ -94,10 +97,11 @@ final class Buckets {
 		$crosses  = $from->format( 'Y' ) !== $to->format( 'Y' );
 		$numbered = Interval::Week === $size && $days <= 45;
 
-		$keys   = array();
-		$labels = array();
-		$titles = array();
-		$starts = array();
+		$keys    = array();
+		$labels  = array();
+		$titles  = array();
+		$starts  = array();
+		$partial = array();
 
 		foreach ( self::starts( $from, $to, $size, $week_starts ) as $at ) {
 			$key = self::key( $at, $size, $week_starts );
@@ -110,19 +114,23 @@ final class Buckets {
 
 			$keys[] = $key;
 
+			$part = self::partial( $at, $size, $from, $to );
+
 			[ $label, $title ] = self::name( $at, $size, $from, $to, $crosses, $numbered ? count( $keys ) : 0 );
 
-			$labels[] = $label;
-			$titles[] = $title;
-			$starts[] = $at->getTimestamp();
+			$labels[]  = $part ? self::part( $label ) : $label;
+			$titles[]  = $title;
+			$starts[]  = $at->getTimestamp();
+			$partial[] = $part;
 		}
 
 		return array(
-			'size'   => $size,
-			'keys'   => $keys,
-			'labels' => $labels,
-			'titles' => $titles,
-			'starts' => $starts,
+			'size'    => $size,
+			'keys'    => $keys,
+			'labels'  => $labels,
+			'titles'  => $titles,
+			'starts'  => $starts,
+			'partial' => $partial,
 		);
 	}
 
@@ -374,6 +382,60 @@ final class Buckets {
 		}
 
 		return $starts;
+	}
+
+	/**
+	 * Whether the period covers only part of a bucket.
+	 *
+	 * A month that starts on a Saturday has a first week of two days, and
+	 * its bar is short because the week is, not because the shop was quiet.
+	 * Hours and days are never part ones: a day is the smallest thing a
+	 * period is picked in.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param DateTimeImmutable $at   The bucket's first moment.
+	 * @param Interval          $size The bucket size.
+	 * @param DateTimeImmutable $from The period's start.
+	 * @param DateTimeImmutable $to   The period's end.
+	 *
+	 * @return bool
+	 */
+	private static function partial( DateTimeImmutable $at, Interval $size, DateTimeImmutable $from, DateTimeImmutable $to ): bool {
+		if ( Interval::Hour === $size || Interval::Day === $size ) {
+			return false;
+		}
+
+		// By the calendar day, as the dates under the axis are: a bucket
+		// whose first day is before the period's, or whose last is after.
+		$last = $at->modify( $size->step() )->modify( '-1 day' );
+
+		return $at->format( 'Y-m-d' ) < $from->format( 'Y-m-d' ) || $last->format( 'Y-m-d' ) > $to->format( 'Y-m-d' );
+	}
+
+	/**
+	 * A label, marked as a bucket the period covers only part of.
+	 *
+	 * On the first line where there are two -- "Week 1 (part)" over
+	 * "7–8 Nov" -- so the dates under it still say which days.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string|array<int, string> $label The label.
+	 *
+	 * @return string|array<int, string>
+	 */
+	private static function part( string|array $label ): string|array {
+		/* translators: %s: a bucket on a chart's axis that the period covers only part of, "Week 1" or "Nov" */
+		$mark = static fn( string $name ): string => sprintf( __( '%s (part)', 'sugarcommerce' ), $name );
+
+		if ( is_array( $label ) ) {
+			$label[0] = $mark( (string) $label[0] );
+
+			return $label;
+		}
+
+		return $mark( $label );
 	}
 
 	/**
