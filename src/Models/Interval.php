@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Dates\Models;
 
 /**
- * Enum Interval
- *
  * The grain a report is grouped by.
  *
  * Each case knows how to express itself as a SQL date format, because

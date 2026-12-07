@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Dates;
 
 /**
- * Class Relative
- *
  * The arithmetic of "3 minutes ago" and "in 2 weeks": how far off a moment
  * is, and which unit and count say it. No words -- the words are
  * {@see Site::relative()}, the one relative-time renderer of the

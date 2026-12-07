@@ -18,8 +18,6 @@ use SugarCommerce\Dates\Models\Interval;
 use SugarCommerce\Dates\Models\Range;
 
 /**
- * Class Buckets
- *
  * How a period is cut up, and what each piece is called.
  *
  * A chart of a year with a point for every day is a fence of slanted dates,

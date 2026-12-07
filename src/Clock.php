@@ -16,8 +16,6 @@ use DateTimeImmutable;
 use DateTimeZone;
 
 /**
- * Class Clock
- *
  * Wraps the current time so it can be frozen.
  *
  * Anything that reads `time()` directly is untestable at the boundaries

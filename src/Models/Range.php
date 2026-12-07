@@ -16,8 +16,6 @@ use SugarCommerce\Dates\Clock;
 use SugarCommerce\Dates\Timestamp;
 
 /**
- * Class Range
- *
  * The from/to pair every report and dashboard filter needs.
  *
  * **The end is exclusive.** A range of 1 May to 31 May written with an

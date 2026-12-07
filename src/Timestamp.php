@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Dates;
 
 /**
- * Class Timestamp
- *
  * Reading and writing the timestamps an application stores.
  *
  * **Everything here is UTC.** Storing local times is the single most

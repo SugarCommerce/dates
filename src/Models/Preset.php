@@ -16,8 +16,6 @@ use SugarCommerce\Dates\Clock;
 use SugarCommerce\Dates\Timestamp;
 
 /**
- * Enum Preset
- *
  * The periods behind every dashboard's date picker.
  *
  * Two decisions worth stating. **Ends are exclusive**, so "today" runs

@@ -16,8 +16,6 @@ use DateTimeImmutable;
 use DateTimeZone;
 
 /**
- * Class Site
- *
  * Everything else in this library works in UTC, which is the only sane way to
  * store a moment. This is the layer that turns one into what a person in the
  * admin should see.
