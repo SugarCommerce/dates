@@ -208,4 +208,104 @@ if ( ! class_exists( 'WP_Error' ) ) {
 	}
 }
 
+// What Ago asks of WordPress: where the package is served from, the
+// module it registers and the filter it hooks, recorded.
+if ( ! defined( 'WP_CONTENT_DIR' ) ) {
+	define( 'WP_CONTENT_DIR', dirname( __DIR__, 5 ) );
+}
+
+if ( ! defined( 'ABSPATH' ) ) {
+	define( 'ABSPATH', dirname( __DIR__, 6 ) . '/' );
+}
+
+$GLOBALS['du_wp'] = array(
+	'modules' => array(),
+	'filters' => array(),
+);
+
+if ( ! function_exists( 'wp_normalize_path' ) ) {
+	/**
+	 * Core's path normaliser.
+	 *
+	 * @param string $path A path.
+	 *
+	 * @return string
+	 */
+	function wp_normalize_path( $path ) {
+		return (string) preg_replace( '#/+#', '/', str_replace( '\\', '/', (string) $path ) );
+	}
+}
+
+if ( ! function_exists( 'content_url' ) ) {
+	/**
+	 * The content folder's address.
+	 *
+	 * @param string $path A path under it.
+	 *
+	 * @return string
+	 */
+	function content_url( $path = '' ) {
+		return 'https://example.test/wp-content' . $path;
+	}
+}
+
+if ( ! function_exists( 'site_url' ) ) {
+	/**
+	 * The site's address.
+	 *
+	 * @param string $path A path under it.
+	 *
+	 * @return string
+	 */
+	function site_url( $path = '' ) {
+		return 'https://example.test' . $path;
+	}
+}
+
+if ( ! function_exists( 'wp_register_script_module' ) ) {
+	/**
+	 * Record a script module.
+	 *
+	 * @param string       $id      Its id.
+	 * @param string       $src     Its address.
+	 * @param array        $deps    What it imports.
+	 * @param string|false $version Its version.
+	 *
+	 * @return void
+	 */
+	function wp_register_script_module( $id, $src, $deps = array(), $version = false ) {
+		$GLOBALS['du_wp']['modules'][ $id ] = array(
+			'src'  => $src,
+			'deps' => $deps,
+		);
+	}
+}
+
+if ( ! function_exists( 'add_filter' ) ) {
+	/**
+	 * Record a filter.
+	 *
+	 * @param string   $hook     The hook.
+	 * @param callable $callback What runs.
+	 *
+	 * @return bool
+	 */
+	function add_filter( $hook, $callback ) {
+		$GLOBALS['du_wp']['filters'][] = array( $hook, $callback );
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'get_locale' ) ) {
+	/**
+	 * The site's language.
+	 *
+	 * @return string
+	 */
+	function get_locale() {
+		return 'en_GB';
+	}
+}
+
 require_once dirname( __DIR__ ) . '/vendor/autoload.php';

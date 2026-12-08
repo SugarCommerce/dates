@@ -45,3 +45,11 @@
 # through these same rules -- without this, a plugin built from a local clone
 # copies the library's phpunit and phpcs into its vendor-prefixed folder.
 /vendor export-ignore
+/node_modules export-ignore
+
+# The scripts' tooling and unit tests
+/package.json export-ignore
+/package-lock.json export-ignore
+/vitest.config.mjs export-ignore
+/eslint.config.cjs export-ignore
+/.prettierrc.js export-ignore

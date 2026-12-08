@@ -21,6 +21,7 @@ of it in one place, against one clock a test can freeze.
 * Build the WHERE clause and its bound parameters from a range, for a datetime column or one of Unix seconds
 * Cut a range into the hours, days, weeks or months a chart draws, in the site's timezone
 * Show a date in the site's timezone and format, or say "3 days ago" with the exact moment underneath
+* Say "3 days ago" in the visitor's browser instead, so a cached page stays right
 * Say a run of days as shortly as it can be said: "9–15 Nov 2026"
 * Read a date somebody typed strictly, and a period an API client asked for
 * Freeze, move and reset the clock in tests — the one every package reads
@@ -150,6 +151,43 @@ packages: tables' list dates and flyouts' activity feed call it rather than
 keeping their own. `Relative::delta()` and `Relative::parts()` are its
 arithmetic, for an application that words the phrase itself.
 
+## Said in the browser
+
+`Site::relative()` words a date when the page is drawn, so a page a cache
+keeps says "today" for as long as it is kept. On a storefront, write the
+date and let the visitor's browser say how long ago it was: `Ago::html()`
+draws a `<time>` with the date in the site's format, the moment in
+`datetime` and the date and time on hover, and the script module
+`assets/js/ago.js` (`Ago::register()`, id `sugarcommerce-dates-ago`
+unprefixed, no dependencies) says "3 days ago" in its place, in the site's
+language (`Intl.RelativeTimeFormat`), against the visitor's clock. Past a
+year -- or the days `ago` names -- and without the script, the date stands.
+
+```php
+use SugarCommerce\Dates\Ago;
+
+echo Ago::html( $review->date_created );                            // "3 days ago" under a year
+echo Ago::html( $review->date_created, [ 'ago' => 30 ] );          // under thirty days
+echo Ago::html( $review->date_created, [ 'ago' => false, 'class' => 'myshop-date' ] ); // always the date
+
+wp_register_script_module( 'my-plugin-reviews', plugins_url( 'reviews.js', __FILE__ ), [ Ago::register() ] );
+```
+
+```js
+// reviews.js
+import { freshen } from 'sugarcommerce-dates-ago';
+
+freshen( document ); // and again on rows added later; it writes only what changed
+```
+
+`ago( when, now, language, upTo )` is the wording on its own. A block's
+editor script can bundle the module and `assets/js/editor.js` from source
+-- they import nothing but the editor's own packages -- for the editor to
+say dates as the site will: `DatesControl` is a "Dates" setting (`ago`,
+`date`, `none`, the words a `labels` prop in the block's own text domain,
+English otherwise; `choices` to offer fewer), and `useFreshDates()` a ref
+that words a server-drawn preview's dates each time it changes.
+
 ## A period asked for by API
 
 A REST route or an ability that reports on a period takes a named `period`,
@@ -223,6 +261,10 @@ plugin's tests leaves the rest on real time.
 * `src/Models/`: data shapes. `Range.php` is a from/to pair (end exclusive),
   `Preset.php` the date picker's named periods and `Interval.php` the grain a
   report is grouped by.
+* `src/Ago.php` and `assets/js/ago.js`: "3 days ago" said in the browser;
+  `assets/js/editor.js` its block editor half.
+* `tests/` (PHPUnit, `composer test`) and `tests/js/` (Vitest, `npm run
+  test:js`).
 
 ## Security
 
