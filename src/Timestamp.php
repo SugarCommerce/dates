@@ -41,6 +41,12 @@ final readonly class Timestamp {
 	public const string DATE = 'Y-m-d';
 
 	/**
+	 * Seconds in a day, as WordPress's DAY_IN_SECONDS: here so the class
+	 * needs no WordPress to count in days.
+	 */
+	private const int DAY = 86400;
+
+	/**
 	 * Parse a stored timestamp as UTC.
 	 *
 	 * Bare date-time strings carry no zone, so a naive parse applies the
@@ -121,7 +127,9 @@ final readonly class Timestamp {
 	 * where it is needed, which reads the real clock and so cannot be
 	 * frozen by a test.
 	 *
-	 *   Timestamp::ago( 30 * DAY_IN_SECONDS );   // '2026-06-15 14:30:00'
+	 *   Timestamp::ago( 12 * HOUR_IN_SECONDS );  // '2026-07-15 02:30:00'
+	 *
+	 * For whole days, days_ago( 30 ) reads better.
 	 *
 	 * @since 1.0.0
 	 *
@@ -132,6 +140,23 @@ final readonly class Timestamp {
 	 */
 	public static function ago( int $seconds, ?Clock $clock = null ): string {
 		return self::at( ( $clock ?? new Clock() )->now() - max( 0, $seconds ) );
+	}
+
+	/**
+	 * The UTC moment so many days before now, in storage format: ago()
+	 * counted in days, for "the last 30 days" and "older than 90 days".
+	 *
+	 *   Timestamp::days_ago( 30 );   // '2026-06-15 14:30:00'
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int        $days  How many days before now. Below nought is now.
+	 * @param Clock|null $clock Source of now.
+	 *
+	 * @return string
+	 */
+	public static function days_ago( int $days, ?Clock $clock = null ): string {
+		return self::ago( $days * self::DAY, $clock );
 	}
 
 	/**

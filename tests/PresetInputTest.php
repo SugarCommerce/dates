@@ -50,7 +50,11 @@ final class PresetInputTest extends TestCase {
 	 * Nothing asked for is the fallback.
 	 */
 	public function test_nothing_asked_for_is_the_fallback(): void {
-		$this->assertSame( array( 'preset' => 'last_30', 'start' => '', 'end' => '' ), Preset::parse_input( array() ) );
+		$this->assertSame( array(
+			'preset' => 'last_30',
+			'start' => '',
+			'end' => '',
+		), Preset::parse_input( array() ) );
 		$this->assertSame( 'this_year', Preset::parse_input( array( 'period' => '' ), Preset::ThisYear )['preset'] );
 		$this->assertSame( 'last_week', Preset::parse_input( array( 'start' => '  ' ), 'last_week' )['preset'] );
 	}
@@ -59,7 +63,11 @@ final class PresetInputTest extends TestCase {
 	 * A named period is read the way a key is, then checked.
 	 */
 	public function test_a_named_period_is_read(): void {
-		$this->assertSame( array( 'preset' => 'last_90', 'start' => '', 'end' => '' ), Preset::parse_input( array( 'period' => ' Last_90 ' ) ) );
+		$this->assertSame( array(
+			'preset' => 'last_90',
+			'start' => '',
+			'end' => '',
+		), Preset::parse_input( array( 'period' => ' Last_90 ' ) ) );
 		$this->assertSame( 'all_time', Preset::parse_input( array( 'period' => 'all_time' ) )['preset'] );
 	}
 
@@ -67,9 +75,16 @@ final class PresetInputTest extends TestCase {
 	 * Two dates are a period of the caller's own, ready for resolve().
 	 */
 	public function test_two_dates_are_a_custom_period(): void {
-		$asked = Preset::parse_input( array( 'start' => ' 2026-05-01', 'end' => '2026-05-31 ' ) );
+		$asked = Preset::parse_input( array(
+			'start' => ' 2026-05-01',
+			'end' => '2026-05-31 ',
+		) );
 
-		$this->assertSame( array( 'preset' => 'custom', 'start' => '2026-05-01', 'end' => '2026-05-31' ), $asked );
+		$this->assertSame( array(
+			'preset' => 'custom',
+			'start' => '2026-05-01',
+			'end' => '2026-05-31',
+		), $asked );
 
 		// The whole of the last day is counted.
 		$range = Preset::resolve( $asked['preset'], $asked['start'], $asked['end'] );
@@ -77,7 +92,10 @@ final class PresetInputTest extends TestCase {
 		$this->assertSame( '2026-06-01 00:00:00', $range->end() );
 
 		// One day is a period too.
-		$this->assertSame( 'custom', Preset::parse_input( array( 'start' => '2026-05-01', 'end' => '2026-05-01' ) )['preset'] );
+		$this->assertSame( 'custom', Preset::parse_input( array(
+			'start' => '2026-05-01',
+			'end' => '2026-05-01',
+		) )['preset'] );
 	}
 
 	/**
@@ -102,15 +120,65 @@ final class PresetInputTest extends TestCase {
 		return array(
 			'an unknown period'          => array( array( 'period' => 'last_31' ), 'myplugin_bad_period', 'Use one of: today, yesterday' ),
 			'custom is not a slug'       => array( array( 'period' => 'custom' ), 'myplugin_bad_period', 'not a period' ),
-			'a period and dates'         => array( array( 'period' => 'last_7', 'start' => '2026-05-01', 'end' => '2026-05-02' ), 'myplugin_bad_period', 'not both' ),
-			'a period and only an end'   => array( array( 'period' => 'last_7', 'end' => '2026-05-02' ), 'myplugin_bad_period', 'not both' ),
+			'a period and dates'         => array(
+				array(
+					'period' => 'last_7',
+					'start' => '2026-05-01',
+					'end' => '2026-05-02',
+				),
+				'myplugin_bad_period',
+				'not both',
+			),
+			'a period and only an end'   => array(
+				array(
+					'period' => 'last_7',
+					'end' => '2026-05-02',
+				),
+				'myplugin_bad_period',
+				'not both',
+			),
 			'a start and no end'         => array( array( 'start' => '2026-05-01' ), 'myplugin_bad_date', 'real date' ),
 			'an end and no start'        => array( array( 'end' => '2026-05-01' ), 'myplugin_bad_date', 'real date' ),
-			'a day that is not real'     => array( array( 'start' => '2026-02-30', 'end' => '2026-03-02' ), 'myplugin_bad_date', 'real date' ),
-			'a date written another way' => array( array( 'start' => '2026-5-1', 'end' => '2026-05-02' ), 'myplugin_bad_date', 'real date' ),
-			'words for a date'           => array( array( 'start' => 'yesterday', 'end' => 'today' ), 'myplugin_bad_date', 'real date' ),
-			'a start after its end'      => array( array( 'start' => '2026-05-02', 'end' => '2026-05-01' ), 'myplugin_bad_date', 'after the end' ),
-			'a list for a period'        => array( array( 'period' => array( 'x' ), 'start' => '2026-05-01' ), 'myplugin_bad_date', 'real date' ),
+			'a day that is not real'     => array(
+				array(
+					'start' => '2026-02-30',
+					'end' => '2026-03-02',
+				),
+				'myplugin_bad_date',
+				'real date',
+			),
+			'a date written another way' => array(
+				array(
+					'start' => '2026-5-1',
+					'end' => '2026-05-02',
+				),
+				'myplugin_bad_date',
+				'real date',
+			),
+			'words for a date'           => array(
+				array(
+					'start' => 'yesterday',
+					'end' => 'today',
+				),
+				'myplugin_bad_date',
+				'real date',
+			),
+			'a start after its end'      => array(
+				array(
+					'start' => '2026-05-02',
+					'end' => '2026-05-01',
+				),
+				'myplugin_bad_date',
+				'after the end',
+			),
+			'a list for a period'        => array(
+				array(
+					'period' => array( 'x' ),
+					'start' => '2026-05-01',
+				),
+				'myplugin_bad_date',
+				'real date',
+			),
 		);
 	}
 

@@ -39,7 +39,10 @@ final class AgoTest extends TestCase {
 		$hooked = array_filter( $GLOBALS['du_wp']['filters'], static fn( array $filter ): bool => 'script_module_data_sugarcommerce-dates-ago' === $filter[0] );
 
 		$this->assertCount( 1, $hooked );
-		$this->assertSame( array( 'kept' => 1, 'locale' => 'en-GB' ), Ago::data( array( 'kept' => 1 ) ) );
+		$this->assertSame( array(
+			'kept' => 1,
+			'locale' => 'en-GB',
+		), Ago::data( array( 'kept' => 1 ) ) );
 	}
 
 	public function test_a_date_is_a_time_the_script_can_word(): void {

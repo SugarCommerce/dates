@@ -224,7 +224,7 @@ unreadable one, and `CURRENT_TIMESTAMP` kept as itself for the database to
 fill in.
 
 The edge of a window a datetime column is compared with -- the last 30 days,
-older than 90 -- is `Timestamp::ago( 30 * DAY_IN_SECONDS )`: UTC storage
+older than 90 -- is `Timestamp::days_ago( 30 )` (or `Timestamp::ago( $seconds )`): UTC storage
 format, read from `Clock`, so a test can freeze it.
 
 The zero date in any spelling is no date: `parse()`, `to_unix()` and

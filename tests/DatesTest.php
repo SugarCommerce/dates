@@ -213,7 +213,10 @@ final class DatesTest extends TestCase {
 
 	public function test_unparseable_values_render_as_nothing(): void {
 		$this->assertSame( '', Site::relative( 'garbage', $this->clock() ) );
-		$this->assertSame( array( 'text' => '', 'title' => '' ), Site::relative_with_title( 'garbage' ) );
+		$this->assertSame( array(
+			'text' => '',
+			'title' => '',
+		), Site::relative_with_title( 'garbage' ) );
 	}
 
 	/* ─── Ranges ────────────────────────────────────────────────────── */
