@@ -44,6 +44,25 @@ final class StorageTest extends TestCase {
 		$this->assertSame( '2026-07-15 14:30:00', Timestamp::days_ago( -2, $clock ), 'Before now, never after it.' );
 	}
 
+	public function test_from_now_is_that_long_after_now(): void {
+		$clock = Clock::frozen( self::NOW );
+
+		$this->assertSame( '2026-07-15 15:30:00', Timestamp::from_now( 3600, $clock ) );
+		$this->assertSame( '2026-07-15 14:30:01', Timestamp::from_now( 1, $clock ) );
+		$this->assertSame( '2026-07-15 14:30:00', Timestamp::from_now( 0, $clock ) );
+		$this->assertSame( '2026-07-15 14:30:00', Timestamp::from_now( -3600, $clock ), 'After now, never before it.' );
+	}
+
+	public function test_from_now_reads_the_frozen_clock_when_given_none(): void {
+		Clock::freeze( self::NOW );
+
+		try {
+			$this->assertSame( '2026-07-16 14:30:00', Timestamp::from_now( 86400 ) );
+		} finally {
+			Clock::reset();
+		}
+	}
+
 	public function test_ago_reads_the_frozen_clock_when_given_none(): void {
 		Clock::freeze( self::NOW );
 

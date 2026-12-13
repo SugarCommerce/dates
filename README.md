@@ -225,7 +225,9 @@ fill in.
 
 The edge of a window a datetime column is compared with -- the last 30 days,
 older than 90 -- is `Timestamp::days_ago( 30 )` (or `Timestamp::ago( $seconds )`): UTC storage
-format, read from `Clock`, so a test can freeze it.
+format, read from `Clock`, so a test can freeze it. When something ends -- a rule that
+expires in an hour -- is `Timestamp::from_now( $seconds )`, the same looking
+the other way.
 
 The zero date in any spelling is no date: `parse()`, `to_unix()` and
 `to_sql()` answer null, and `Timestamp::is_empty()` says so. A string with no
