@@ -23,6 +23,7 @@ of it in one place, against one clock a test can freeze.
 * Show a date in the site's timezone and format, or say "3 days ago" with the exact moment underneath
 * Say "3 days ago" in the visitor's browser instead, so a cached page stays right
 * Say a run of days as shortly as it can be said: "9–15 Nov 2026"
+* Add days, weeks, months or years the way a person counts them: 31 January and a month is 28 February
 * Read a date somebody typed strictly, and a period an API client asked for
 * Freeze, move and reset the clock in tests — the one every package reads
 
@@ -233,6 +234,27 @@ The zero date in any spelling is no date: `parse()`, `to_unix()` and
 `to_sql()` answer null, and `Timestamp::is_empty()` says so. A string with no
 zone is read as UTC whatever `date_default_timezone_set()` was last given.
 
+## A month from now
+
+PHP's `modify( '+1 month' )` takes 31 January to 3 March. A renewal or an expiry wants 28 February -- the same day of
+the month, or the last day of a shorter one -- and `Calendar::add()` gives it:
+
+```php
+use SugarCommerce\Dates\Calendar;
+
+Calendar::add( '2026-01-31 10:00:00', 1, 'month' );         // 2026-02-28 10:00:00 UTC
+Calendar::add( '2028-02-29', 1, 'year' );                   // 2029-02-28
+Calendar::add( '2026-03-31', -1, 'month' );                 // 2026-02-28
+Calendar::add( $order_date, 1, 'year', wp_timezone_string() )
+    ?->setTimezone( new DateTimeZone( 'UTC' ) )
+    ->format( Timestamp::SQL );                              // to store
+```
+
+The units are `day`, `week`, `month` and `year`, singular or plural. Days and weeks are calendar days, the time of day
+kept across a daylight-saving change. A string is read as UTC, an object counted in its own zone, or name the zone
+whose calendar decides the month end -- 23:30 UTC on 31 January is already 1 February in Sydney. Nonsense, an unknown
+unit or a year past 9999 is null.
+
 ## Freezing the clock
 
 Everything here that asks the time reads `Clock`. Pass a frozen one to a
@@ -257,9 +279,9 @@ plugin's tests leaves the rest on real time.
 
 ## Layout
 
-* `src/Clock.php`, `Timestamp.php`, `Site.php`, `Relative.php` and `Buckets.php`:
-  the frozen-able clock, stored UTC times, what the admin is shown, "3 minutes
-  ago" and how a period is cut up for a chart.
+* `src/Clock.php`, `Timestamp.php`, `Calendar.php`, `Site.php`, `Relative.php` and `Buckets.php`:
+  the frozen-able clock, stored UTC times, adding months to them, what the admin
+  is shown, "3 minutes ago" and how a period is cut up for a chart.
 * `src/Models/`: data shapes. `Range.php` is a from/to pair (end exclusive),
   `Preset.php` the date picker's named periods and `Interval.php` the grain a
   report is grouped by.
