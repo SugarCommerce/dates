@@ -24,6 +24,7 @@ of it in one place, against one clock a test can freeze.
 * Say "3 days ago" in the visitor's browser instead, so a cached page stays right
 * Say a run of days as shortly as it can be said: "9–15 Nov 2026"
 * Add days, weeks, months or years the way a person counts them: 31 January and a month is 28 February
+* Keep a plain calendar day — an expiry, a cut-off — checked, compared with the site's today and shown without slipping a day west of UTC
 * Read a date somebody typed strictly, and a period an API client asked for
 * Freeze, move and reset the clock in tests — the one every package reads
 
@@ -255,6 +256,22 @@ kept across a daylight-saving change. A string is read as UTC, an object counted
 whose calendar decides the month end -- 23:30 UTC on 31 January is already 1 February in Sydney. Nonsense, an unknown
 unit or a year past 9999 is null.
 
+## A day, not a moment
+
+An expiry or a cut-off is often a `Y-m-d` with no time: the last day something is allowed. Held against the UTC clock
+it ends hours early or late, and shown through `Site::format()` -- which reads a UTC moment -- 31 March is 30 March
+anywhere west of Greenwich. `Calendar` keeps it a day:
+
+```php
+$date = Calendar::normalise( $_POST['expires'] ?? '' ); // '2027-03-31', '' for none, null for 2027-02-30
+
+if ( null !== $date && Calendar::has_passed( $date ) ) { /* over on the site's calendar, from its midnight */ }
+
+$expires = Calendar::earlier( $permission->access_expires, $date ); // cap a worked-out expiry
+echo Calendar::format( $date );                                    // 'March 31, 2027' in every timezone
+echo Calendar::today();                                            // the site's today, read from Clock
+```
+
 ## Freezing the clock
 
 Everything here that asks the time reads `Clock`. Pass a frozen one to a
@@ -280,7 +297,7 @@ plugin's tests leaves the rest on real time.
 ## Layout
 
 * `src/Clock.php`, `Timestamp.php`, `Calendar.php`, `Site.php`, `Relative.php` and `Buckets.php`:
-  the frozen-able clock, stored UTC times, adding months to them, what the admin
+  the frozen-able clock, stored UTC times, adding months to them and plain calendar days, what the admin
   is shown, "3 minutes ago" and how a period is cut up for a chart.
 * `src/Models/`: data shapes. `Range.php` is a from/to pair (end exclusive),
   `Preset.php` the date picker's named periods and `Interval.php` the grain a

@@ -28,6 +28,12 @@ namespace SugarCommerce\Dates;
  * reads it. Name a zone to count in that zone's calendar instead -- the
  * site's, for a customer-facing date.
  *
+ * **A calendar day on its own** -- a `Y-m-d` with no time, such as the
+ * last day a download may be taken -- is a day, not a moment. normalise()
+ * reads one strictly, today() and has_passed() hold it against the site's
+ * calendar, earlier() picks between two, and format() shows one without
+ * moving it to the day before west of UTC.
+ *
  * @since 1.1.0
  */
 final readonly class Calendar {
@@ -111,6 +117,156 @@ final readonly class Calendar {
 		$year = (int) $moved->format( 'Y' );
 
 		return $year >= 1 && $year <= 9999 ? $moved : null;
+	}
+
+	/**
+	 * A calendar day somebody typed or sent, checked strictly.
+	 *
+	 * For a date with no time of day -- an expiry, a cut-off -- taken
+	 * from a form, a REST field or meta. Strict, as
+	 * {@see Timestamp::from_date()} is: `2027-02-30` is not quietly
+	 * 2 March, and "next friday" is not whatever Friday comes next. Blank
+	 * is told apart from wrong, so a caller can clear a value on one and
+	 * refuse the other.
+	 *
+	 *   Calendar::normalise( ' 2027-03-31 ' ); // '2027-03-31'
+	 *   Calendar::normalise( '' );             // '' -- no date
+	 *   Calendar::normalise( null );           // ''
+	 *   Calendar::normalise( '2027-02-30' );   // null -- not a day
+	 *   Calendar::normalise( 20270331 );       // null -- not a string
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param mixed $value `YYYY-MM-DD`, surrounding space ignored; empty
+	 *                     or null for no date.
+	 *
+	 * @return string|null The date, '' for none, or null when it is not a
+	 *                     real calendar day or not a string at all.
+	 */
+	public static function normalise( mixed $value ): ?string {
+		if ( null === $value ) {
+			return '';
+		}
+
+		if ( ! is_string( $value ) ) {
+			return null;
+		}
+
+		$value = trim( $value );
+
+		if ( '' === $value ) {
+			return '';
+		}
+
+		return null === Timestamp::from_date( $value ) ? null : $value;
+	}
+
+	/**
+	 * Today's date on the site's calendar.
+	 *
+	 * The site's timezone, not UTC's and not the server's: at 20:00 on
+	 * 14 July in New York it is already 15 July in UTC, and a day that
+	 * ends "today" must not end five hours early. Read from {@see Clock},
+	 * so a test can stop it.
+	 *
+	 *   Calendar::today();                                   // '2026-07-15'
+	 *   Calendar::today( Clock::frozen( '2026-07-15 02:00:00' ) );
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param Clock|null $clock Source of now; null for the real clock.
+	 *
+	 * @return string `Y-m-d`.
+	 */
+	public static function today( ?Clock $clock = null ): string {
+		return ( $clock ?? new Clock() )->local( Site::timezone() )->format( 'Y-m-d' );
+	}
+
+	/**
+	 * Whether a calendar day is over on the site's calendar.
+	 *
+	 * The day itself still counts: a date of today has not passed until
+	 * the site's midnight. Days compare as text, `Y-m-d` sorting the way
+	 * the calendar does.
+	 *
+	 *   Calendar::has_passed( '2026-07-14' ); // true on the 15th
+	 *   Calendar::has_passed( '2026-07-15' ); // false all of the 15th
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string     $date  `Y-m-d`.
+	 * @param Clock|null $clock Source of now; null for the real clock.
+	 *
+	 * @return bool True from the day after the date. False for '' or a
+	 *              value that is no date, so a bad value never reads as
+	 *              over.
+	 */
+	public static function has_passed( string $date, ?Clock $clock = null ): bool {
+		$date = self::normalise( $date );
+
+		return null !== $date && '' !== $date && $date < self::today( $clock );
+	}
+
+	/**
+	 * The earlier of two calendar days.
+	 *
+	 * For capping a date already worked out -- an expiry counted from the
+	 * purchase -- at a fixed one. The first may be a stored datetime; only
+	 * its day is compared. Blank, null or the zero date is no date, so the
+	 * second wins.
+	 *
+	 *   Calendar::earlier( '2027-05-01 00:00:00', '2027-03-31' ); // '2027-03-31'
+	 *   Calendar::earlier( '2027-01-10', '2027-03-31' );          // '2027-01-10'
+	 *   Calendar::earlier( null, '2027-03-31' );                  // '2027-03-31'
+	 *   Calendar::earlier( '0000-00-00 00:00:00', '2027-03-31' ); // '2027-03-31'
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string|null $first  `Y-m-d`, a time after it ignored; or empty.
+	 * @param string      $second `Y-m-d`.
+	 *
+	 * @return string `Y-m-d`.
+	 */
+	public static function earlier( ?string $first, string $second ): string {
+		$first = substr( (string) $first, 0, 10 );
+
+		if ( '' === $first || str_starts_with( $first, '0000' ) ) {
+			return $second;
+		}
+
+		return min( $first, $second );
+	}
+
+	/**
+	 * A calendar day in the site's date format.
+	 *
+	 * Read and written in UTC, because the value is a day and not a moment.
+	 * {@see Site::format()} reads its value as a UTC moment and shows it in
+	 * the site's zone, which is right for an order placed at 23:00 UTC and
+	 * wrong here: the UTC midnight of 31 March is still 30 March anywhere
+	 * west of Greenwich. Month and day names are translated, through
+	 * wp_date().
+	 *
+	 *   Calendar::format( '2027-03-31' );          // 'March 31, 2027'
+	 *   Calendar::format( '2027-03-31', 'j M' );   // '31 Mar'
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string      $date   `Y-m-d`.
+	 * @param string|null $format A date format, or null for the site's.
+	 *
+	 * @return string The day, or '' for none or a value that is no date.
+	 */
+	public static function format( string $date, ?string $format = null ): string {
+		$unix = Timestamp::from_date( $date );
+
+		if ( null === $unix ) {
+			return '';
+		}
+
+		$format ??= (string) get_option( 'date_format', 'F j, Y' );
+
+		return (string) wp_date( $format, $unix, new \DateTimeZone( 'UTC' ) );
 	}
 
 	/**
