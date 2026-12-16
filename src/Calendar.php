@@ -162,6 +162,48 @@ final readonly class Calendar {
 	}
 
 	/**
+	 * Whether a value is a day the calendar has, written `YYYY-MM-DD` and
+	 * nothing else.
+	 *
+	 * For a value that has to be one already -- a column, a query's
+	 * argument. What somebody typed goes through {@see self::normalise()},
+	 * which forgives the space around it and tells blank from wrong.
+	 *
+	 *   Calendar::is_day( '2026-10-01' );          // true
+	 *   Calendar::is_day( '2026-02-30' );          // false
+	 *   Calendar::is_day( '2026-10-01 10:00:00' ); // false
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string $value What was given.
+	 *
+	 * @return bool
+	 */
+	public static function is_day( string $value ): bool {
+		return 1 === preg_match( '/^(\d{4})-(\d{2})-(\d{2})\z/', $value, $parts )
+			&& checkdate( (int) $parts[2], (int) $parts[3], (int) $parts[1] );
+	}
+
+	/**
+	 * The day a stored date or moment is on, as it is written: no timezone
+	 * is applied.
+	 *
+	 *   Calendar::day_of( '2026-10-01 23:30:00' ); // '2026-10-01'
+	 *   Calendar::day_of( '0000-00-00 00:00:00' ); // ''
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string $date A day, or a moment that starts with one.
+	 *
+	 * @return string `Y-m-d`; '' for anything else, the zero date included.
+	 */
+	public static function day_of( string $date ): string {
+		$day = substr( $date, 0, 10 );
+
+		return self::is_day( $day ) && 1 !== preg_match( '/^\d/', substr( $date, 10 ) ) ? $day : '';
+	}
+
+	/**
 	 * Today's date on the site's calendar.
 	 *
 	 * The site's timezone, not UTC's and not the server's: at 20:00 on

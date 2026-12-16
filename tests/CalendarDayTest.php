@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SugarCommerce\Dates\Calendar;
 use SugarCommerce\Dates\Clock;
+use SugarCommerce\Dates\Timestamp;
 
 /**
  * A `Y-m-d` with no time: read strictly, held against the site's calendar,
@@ -213,5 +214,42 @@ final class CalendarDayTest extends TestCase {
 		$this->assertSame( '', Calendar::format( '0000-00-00' ) );
 		$this->assertSame( '', Calendar::format( '2027-02-30' ) );
 		$this->assertSame( '', Calendar::format( 'tomorrow' ) );
+	}
+
+	/**
+	 * A day, written as one and nothing else.
+	 */
+	public function test_is_day(): void {
+		$this->assertTrue( Calendar::is_day( '2026-10-01' ) );
+		$this->assertTrue( Calendar::is_day( '2028-02-29' ) );
+
+		foreach ( array( '', '2026-02-30', '2026-13-01', '0000-00-00', '2026-10-1', ' 2026-10-01', "2026-10-01\n", '2026-10-01 10:00:00', 'today' ) as $not ) {
+			$this->assertFalse( Calendar::is_day( $not ), $not );
+		}
+	}
+
+	/**
+	 * The day out of a moment, as it is written.
+	 */
+	public function test_day_of(): void {
+		$this->assertSame( '2026-10-01', Calendar::day_of( '2026-10-01' ) );
+		$this->assertSame( '2026-10-01', Calendar::day_of( '2026-10-01 23:30:00' ) );
+		$this->assertSame( '2026-10-01', Calendar::day_of( '2026-10-01T23:30:00Z' ) );
+
+		foreach ( array( '', '0000-00-00 00:00:00', '2026-02-30 10:00:00', '2026-10-011', 'yesterday' ) as $not ) {
+			$this->assertSame( '', Calendar::day_of( $not ), $not );
+		}
+	}
+
+	/**
+	 * A moment as a date column holds one.
+	 */
+	public function test_is_sql(): void {
+		$this->assertTrue( Timestamp::is_sql( '2026-10-01 00:00:00' ) );
+		$this->assertTrue( Timestamp::is_sql( '2026-10-01 23:59:59' ) );
+
+		foreach ( array( '', '2026-10-01', '2026-10-01T10:00:00', '2026-10-01 24:00:00', '2026-10-01 10:60:00', '2026-02-30 10:00:00', "2026-10-01 10:00:00\n", '0000-00-00 00:00:00' ) as $not ) {
+			$this->assertFalse( Timestamp::is_sql( $not ), $not );
+		}
 	}
 }

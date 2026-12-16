@@ -270,6 +270,10 @@ if ( null !== $date && Calendar::has_passed( $date ) ) { /* over on the site's c
 $expires = Calendar::earlier( $permission->access_expires, $date ); // cap a worked-out expiry
 echo Calendar::format( $date );                                    // 'March 31, 2027' in every timezone
 echo Calendar::today();                                            // the site's today, read from Clock
+
+Calendar::is_day( '2026-02-30' );          // false: written as a day, and not one
+Calendar::day_of( '2026-10-01 23:30:00' ); // '2026-10-01', '' for the zero date
+Timestamp::is_sql( '2026-10-01 23:30:00' ); // true: a moment as a date column holds one
 ```
 
 ## Freezing the clock

@@ -278,6 +278,20 @@ final readonly class Timestamp {
 	}
 
 	/**
+	 * Whether a value is a moment written as a date column holds one,
+	 * `2026-10-01 14:30:00`, and one the calendar has.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $value What was given.
+	 *
+	 * @return bool
+	 */
+	public static function is_sql( string $value ): bool {
+		return 1 === preg_match( '/^(\S+) (?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d\z/', $value, $parts ) && Calendar::is_day( $parts[1] );
+	}
+
+	/**
 	 * The last second of a typed `Y-m-d` date, as Unix time.
 	 *
 	 * For an inclusive "until 31 March": a deadline stored as midnight at
