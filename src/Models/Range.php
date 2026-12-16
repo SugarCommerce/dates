@@ -96,13 +96,16 @@ final readonly class Range {
 	 */
 	public static function last_days( int $days, ?Clock $clock = null, ?\DateTimeZone $zone = null ): self {
 		$utc      = new \DateTimeZone( 'UTC' );
-		$tomorrow = ( $clock ?? new Clock() )->local( $zone ?? $utc )->setTime( 0, 0 )->modify( '+1 day' );
+		$tomorrow = ( $clock ?? new Clock() )->local( $zone ?? $utc )->modify( '+1 day' )->setTime( 0, 0 );
 
 		// Unclamped, a huge count overflows inside modify() and wraps to a
 		// start date millions of years in the future.
 		$days = max( 1, min( self::MAX_DAYS, $days ) );
 
-		return new self( $tomorrow->modify( '-' . $days . ' days' )->setTimezone( $utc ), $tomorrow->setTimezone( $utc ) );
+		// The midnight is set after the days are counted, here and above: a
+		// day whose midnight the clocks skip starts at 01:00, and the days
+		// counted from it would too.
+		return new self( $tomorrow->modify( '-' . $days . ' days' )->setTime( 0, 0 )->setTimezone( $utc ), $tomorrow->setTimezone( $utc ) );
 	}
 
 	/**

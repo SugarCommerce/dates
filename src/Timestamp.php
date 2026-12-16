@@ -295,7 +295,9 @@ final readonly class Timestamp {
 	public static function end_of_day( string $value, string $timezone = 'UTC' ): ?int {
 		$day = self::day( $value, $timezone );
 
-		return null === $day ? null : $day->modify( '+1 day' )->getTimestamp() - 1;
+		// Set back to midnight: where the clocks go forward at midnight that
+		// day starts at 01:00, and a day added to it is 01:00 of the next.
+		return null === $day ? null : $day->modify( '+1 day' )->setTime( 0, 0 )->getTimestamp() - 1;
 	}
 
 	/**

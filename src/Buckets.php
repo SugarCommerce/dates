@@ -281,9 +281,11 @@ final class Buckets {
 		// A period that ends on the stroke of midnight ends with the day
 		// before. A Range runs up to the start of the next one, and taken
 		// literally "this year" has a thirteenth month with one second in
-		// it.
-		if ( $to > $from && '00:00:00' === $to->format( 'H:i:s' ) ) {
-			$to = $to->modify( '-1 second' );
+		// it. The stroke is 01:00 on a day whose midnight the clocks skipped.
+		if ( $to > $from && $to->format( 'H:i:s' ) === $to->setTime( 0, 0 )->format( 'H:i:s' ) ) {
+			// By the timestamp: a second back by modify() from a skipped
+			// midnight is an hour forward.
+			$to = $to->setTimestamp( $to->getTimestamp() - 1 );
 		}
 
 		return array( $from, $to );
@@ -376,7 +378,8 @@ final class Buckets {
 
 		while ( $at <= $to && count( $starts ) < self::MOST ) {
 			$starts[] = $at;
-			$at       = $at->modify( $step );
+			// Back to midnight, which the day after a skipped one has again.
+			$at = $at->modify( $step )->setTime( 0, 0 );
 		}
 
 		return $starts;

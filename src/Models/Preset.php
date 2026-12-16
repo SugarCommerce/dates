@@ -167,7 +167,9 @@ enum Preset: string {
 			),
 		};
 
-		return new Range( $from->setTimezone( $utc ), $to->setTimezone( $utc ) );
+		// Back to midnight: where the clocks go forward at midnight today
+		// starts at 01:00 once a year, and every day counted from it would.
+		return new Range( $from->setTime( 0, 0 )->setTimezone( $utc ), $to->setTime( 0, 0 )->setTimezone( $utc ) );
 	}
 
 	/**
@@ -407,9 +409,10 @@ enum Preset: string {
 		}
 
 		// A person picking "1 May to 31 May" means the whole of the 31st.
-		// The range end is exclusive, so it advances to midnight.
-		if ( '00:00:00' === $end->format( 'H:i:s' ) ) {
-			$end = $end->modify( '+1 day' );
+		// The range end is exclusive, so it advances to midnight. A day
+		// starts at 01:00 where the clocks skipped its midnight.
+		if ( $end->format( 'H:i:s' ) === $end->setTime( 0, 0 )->format( 'H:i:s' ) ) {
+			$end = $end->modify( '+1 day' )->setTime( 0, 0 );
 		}
 
 		$utc = new \DateTimeZone( 'UTC' );

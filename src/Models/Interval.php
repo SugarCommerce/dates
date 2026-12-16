@@ -190,7 +190,7 @@ enum Interval: string {
 		return match ( $this ) {
 			self::Hour    => $date->setTime( (int) $date->format( 'G' ), 0 ),
 			self::Day     => $date->setTime( 0, 0 ),
-			self::Week    => $date->setTime( 0, 0 )->modify( '-' . ( ( (int) $date->format( 'w' ) - ( ( $week_starts % 7 ) + 7 ) % 7 + 7 ) % 7 ) . ' days' ),
+			self::Week    => $date->modify( '-' . ( ( (int) $date->format( 'w' ) - ( ( $week_starts % 7 ) + 7 ) % 7 + 7 ) % 7 ) . ' days' )->setTime( 0, 0 ),
 			self::Month   => $date->modify( 'first day of this month' )->setTime( 0, 0 ),
 			self::Quarter => $date->setDate(
 				(int) $date->format( 'Y' ),
