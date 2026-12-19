@@ -1,6 +1,6 @@
 {
   "name": "sugarcommerce/dates",
-  "description": "Dates for a WordPress site: its timezone and formats, reporting periods and presets, chart buckets, relative times, and a clock tests can freeze.",
+  "description": "Dates for WordPress: time zones, reporting periods and relative times.",
   "type": "library",
   "license": "GPL-2.0-or-later",
   "homepage": "https://github.com/sugarcommerce/dates",
