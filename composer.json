@@ -56,7 +56,7 @@
   "repositories": [
     {
       "type": "path",
-      "url": "../plugin",
+      "url": "../*",
       "options": {
         "symlink": false
       }
