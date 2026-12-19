@@ -3,7 +3,7 @@
   "description": "Dates for WordPress: time zones, reporting periods and relative times.",
   "type": "library",
   "license": "GPL-2.0-or-later",
-  "homepage": "https://github.com/sugarcommerce/dates",
+  "homepage": "https://github.com/SugarCommerce/dates",
   "authors": [
     {
       "name": "David Sherlock",
@@ -30,8 +30,8 @@
   "minimum-stability": "dev",
   "prefer-stable": true,
   "support": {
-    "issues": "https://github.com/sugarcommerce/dates/issues",
-    "source": "https://github.com/sugarcommerce/dates"
+    "issues": "https://github.com/SugarCommerce/dates/issues",
+    "source": "https://github.com/SugarCommerce/dates"
   },
   "keywords": [
     "wordpress",
